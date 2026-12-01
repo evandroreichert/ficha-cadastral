@@ -102,14 +102,6 @@ function coletarDadosFormularioCNPJ() {
     };
 }
 
-const MESES = ['JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO',
-    'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
-
-function mesPrimeiraMensalidade(opcao) {
-    const mes = new Date().getMonth() + (opcao === 'PARA O MES QUE VEM' ? 1 : 0);
-    return MESES[mes % 12];
-}
-
 // cabecalho: título da ficha; identificacao: linhas específicas de CPF/CNPJ
 function gerarTextoFicha(cabecalho, identificacao, dados) {
     const endereco = [dados.endereco_completo, dados.bairro, dados.cep && `CEP ${dados.cep}`]
@@ -126,7 +118,7 @@ function gerarTextoFicha(cabecalho, identificacao, dados) {
     ficha += `PLANO ESCOLHIDO: ${dados.plano_escolhido}\n`;
     ficha += `VENCIMENTO: ${dados.vencimento_mensalidade}\n`;
     ficha += `TAXA DE INSTALACAO E FORMA DE PAGAMENTO: ${dados.taxa_instalacao}\n`;
-    ficha += `PRIMEIRA MENSALIDADE PROPORCIONAL PARA MES DE ${mesPrimeiraMensalidade(dados.primeira_mensalidade)} CLIENTE CIENTE VALORES.\n`;
+    ficha += `PRIMEIRA MENSALIDADE PROPORCIONAL PARA MES DE ${dados.primeira_mensalidade} CLIENTE CIENTE VALORES.\n`;
     ficha += `OBSERVACOES: ${dados.observacoes}\n`;
     ficha += `NOME + CONTATO QUEM VAI ACOMPANHAR INSTALACAO: ${acompanhante}\n\n`;
 
