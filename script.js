@@ -55,6 +55,7 @@ function valorOuPadrao(valor, padrao = '') {
 
 function coletarDadosComuns() {
     return {
+        protocolo: obterValorCampo('protocolo', false),
         origem_comercial: obterValorCampo('origem_comercial'),
         tipo_atendimento: obterValorCampo('tipo_atendimento'),
         cep: obterValorCampo('cep', false),
@@ -66,13 +67,16 @@ function coletarDadosComuns() {
         plano_escolhido: obterValorCampo('plano_escolhido'),
         vencimento_mensalidade: obterValorCampo('vencimento_mensalidade'),
         taxa_instalacao: obterValorCampo('taxa_instalacao'),
-        forma_pagto: obterValorCampo('forma_pagto'),
         primeira_mensalidade: obterValorCampo('primeira_mensalidade'),
         acompanhante_nome: obterValorCampo('acompanhante_nome'),
         acompanhante_telefone: obterValorCampo('acompanhante_telefone', false),
         servico_adicional: obterValorCampo('servico_adicional'),
         observacoes: obterValorCampo('observacoes'),
-        vendedora: obterValorCampo('vendedora')
+        vendedora: obterValorCampo('vendedora'),
+        periodo_instalacao: obterValorCampo('periodo_instalacao'),
+        // PPPoE e senha diferenciam maiúsculas
+        pppoe: obterValorCampo('pppoe', false),
+        senha_pppoe: obterValorCampo('senha_pppoe', false)
     };
 }
 
@@ -80,9 +84,7 @@ function coletarDadosFormularioCPF() {
     return {
         ...coletarDadosComuns(),
         cpf: obterValorCampo('cpf', false),
-        data_nascimento: obterValorCampo('data_nascimento', false),
         nome_completo: obterValorCampo('nome_completo'),
-        rg: obterValorCampo('rg'),
         email: obterValorCampo('email', false)
     };
 }
@@ -95,111 +97,89 @@ function coletarDadosFormularioCNPJ() {
         email: obterValorCampo('email_cnpj', false),
         ie: obterValorCampo('ie'),
         signatario_cpf: obterValorCampo('signatario_cpf', false),
-        signatario_nome: obterValorCampo('signatario_nome'),
-        signatario_data_nascimento: obterValorCampo('signatario_data_nascimento', false)
+        signatario_nome: obterValorCampo('signatario_nome')
     };
 }
 
-function gerarBlocoEnderecoTelefones(dados) {
-    let texto = '';
-    texto += `CEP: ${dados.cep}\n`;
-    texto += `ENDERECO COMPLETO ONDE DESEJA INSTALAR A INTERNET: ${dados.endereco_completo}\n`;
-    texto += `REFERENCIA COMPLETA (OBRIGATORIO): ${dados.referencia_completa}\n`;
-    texto += `BAIRRO: ${dados.bairro}\n\n`;
-    texto += `TELEFONE PRINCIPAL: ${dados.telefone_principal}\n`;
-    texto += `TELEFONE PARA RECADO (OBRIGATORIO): ${dados.telefone_recado}\n\n`;
-    return texto;
+const MESES = ['JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO',
+    'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+
+function mesPrimeiraMensalidade(opcao) {
+    const mes = new Date().getMonth() + (opcao === 'PARA O MES QUE VEM' ? 1 : 0);
+    return MESES[mes % 12];
 }
 
-function gerarBlocoPlanoPagamento(dados) {
-    let texto = '';
-    texto += `PLANO ESCOLHIDO: ${dados.plano_escolhido}\n\n`;
-    texto += `VENCIMENTO DA MENSALIDADE: ${dados.vencimento_mensalidade}\n\n`;
+// cabecalho: título da ficha; identificacao: linhas específicas de CPF/CNPJ
+function gerarTextoFicha(cabecalho, identificacao, dados) {
+    const endereco = [dados.endereco_completo, dados.bairro, dados.cep && `CEP ${dados.cep}`]
+        .filter(Boolean).join(', ');
+    const acompanhante = [dados.acompanhante_nome, dados.acompanhante_telefone].filter(Boolean).join(' - ');
 
-    if (dados.taxa_instalacao) {
-        texto += `TAXA DE INSTALACAO E FORMA DE PAGAMENTO: ${dados.taxa_instalacao}\n\n`;
-    }
+    let ficha = `${cabecalho}\n\n`;
+    ficha += `PROTOCOLO DO ATENDIMENTO ONLINE: ${dados.protocolo}\n`;
+    ficha += `COMO FICOU SABENDO DA SEANET: ${dados.origem_comercial}\n`;
+    ficha += identificacao;
+    ficha += `ENDERECO DA INSTALACAO COM REFERENCIA: ${endereco} - REF: ${dados.referencia_completa}\n`;
+    ficha += `E-MAIL PRA ENVIO DE FATURAS: ${dados.email}\n`;
+    ficha += `TELEFONE PRA ENVIO DOS BOLETOS + SEGUNDO FONE PRA RECADO: ${dados.telefone_principal} / ${dados.telefone_recado}\n`;
+    ficha += `PLANO ESCOLHIDO: ${dados.plano_escolhido}\n`;
+    ficha += `VENCIMENTO: ${dados.vencimento_mensalidade}\n`;
+    ficha += `TAXA DE INSTALACAO E FORMA DE PAGAMENTO: ${dados.taxa_instalacao}\n`;
+    ficha += `PRIMEIRA MENSALIDADE PROPORCIONAL PARA MES DE ${mesPrimeiraMensalidade(dados.primeira_mensalidade)} CLIENTE CIENTE VALORES.\n`;
+    ficha += `OBSERVACOES: ${dados.observacoes}\n`;
+    ficha += `NOME + CONTATO QUEM VAI ACOMPANHAR INSTALACAO: ${acompanhante}\n\n`;
 
-    texto += `FORMA DE PAGTO MENSALIDADE: ${dados.forma_pagto}\n\n`;
+    ficha += "*OS PARA TECNICO - VENDAS*\n\n";
+    ficha += `TIPO DE SERVICO: ${dados.tipo_atendimento}\n`;
+    ficha += `PERIODO DE INSTALACAO: ${dados.periodo_instalacao}\n`;
+    ficha += `CONTATO (NOME ACOMPANHANTE): ${dados.acompanhante_nome}\n`;
+    ficha += `TELEFONE: ${dados.acompanhante_telefone}\n`;
+    ficha += `VENDEDOR: ${dados.vendedora}\n`;
+    ficha += `ENDERECO: ${endereco}\n`;
+    ficha += `PONTO DE REFERENCIA: ${dados.referencia_completa}\n`;
+    ficha += `PLANO: ${dados.plano_escolhido}\n`;
+    ficha += `SERVICO ADICIONAL: ${dados.servico_adicional}\n`;
+    ficha += `OBSERVACAO: ${dados.observacoes}\n`;
+    ficha += `PPPOE + SENHA = ${dados.pppoe} / ${dados.senha_pppoe}\n`;
 
-    if (dados.primeira_mensalidade) {
-        texto += `PRIMEIRA MENSALIDADE PROPORCIONAL AOS DIAS DE UTILIZACAO\n`;
-        texto += `${dados.primeira_mensalidade}\n\n`;
-    }
-
-    return texto;
+    return ficha;
 }
 
-function gerarBlocoAdicionais(dados) {
-    let texto = '';
-
-    if (dados.acompanhante_nome || dados.acompanhante_telefone) {
-        texto += `QUEM VAI ACOMPANHAR A INSTALACAO:\n`;
-        if (dados.acompanhante_nome) {
-            texto += `NOME: ${dados.acompanhante_nome}\n`;
-        }
-        if (dados.acompanhante_telefone) {
-            texto += `TELEFONE 1: ${dados.acompanhante_telefone}\n`;
-        }
-        texto += `\n`;
-    }
-
-    if (dados.servico_adicional) {
-        texto += `SERVICO ADICIONAL CASO POSSUA: ${dados.servico_adicional}\n`;
-    }
-
-    if (dados.observacoes) {
-        texto += `OBSERVACOES PARA ORDEM DE SERVICO: ${dados.observacoes}\n`;
-    }
-
-    if (dados.vendedora) {
-        texto += `VENDEDORA: ${dados.vendedora}\n`;
-    }
-
-    return texto;
+function ehContaAdicional() {
+    return tipoFichaAtual === TIPO_FICHA_CPF && document.getElementById('ja_cliente').checked;
 }
 
 function gerarTextoFichaCPF(dados) {
-    let ficha = "*FICHA CADASTRAL CPF*\n\n";
+    if (ehContaAdicional()) {
+        return gerarTextoFicha('*FICHA CADASTRAL REGISTRO SISTEMA CONTA ADICIONAL*',
+            `CPF OU CNPJ DO CADASTRO: ${dados.cpf}\n` +
+            `NOME COMPLETO OU RAZAO SOCIAL: ${dados.nome_completo}\n`,
+            { ...dados, origem_comercial: 'JA E CLIENTE' });
+    }
+    return gerarTextoFicha('*FICHA CADASTRAL REGISTRO SISTEMA CPF*',
+        `CPF TITULAR: ${dados.cpf}\n` +
+        `NOME COMPLETO: ${dados.nome_completo}\n`,
+        dados);
+}
 
-    ficha += `ORIGEM COMERCIAL: ${dados.origem_comercial}\n\n`;
-    ficha += `TIPO DE ATENDIMENTO: ${dados.tipo_atendimento}\n\n`;
-
-    ficha += `CPF: ${dados.cpf}\n`;
-    ficha += `DATA DE NASCIMENTO: ${dados.data_nascimento}\n`;
-    ficha += `NOME COMPLETO: ${dados.nome_completo}\n`;
-    ficha += `RG: ${dados.rg}\n`;
-    ficha += `EMAIL: ${dados.email}\n\n`;
-
-    ficha += gerarBlocoEnderecoTelefones(dados);
-    ficha += gerarBlocoPlanoPagamento(dados);
-    ficha += gerarBlocoAdicionais(dados);
-
-    return ficha;
+// Já cliente: origem não se aplica e o cadastro existente pode ser CPF ou CNPJ
+function atualizarJaCliente() {
+    const adicional = ehContaAdicional();
+    document.getElementById('origem_comercial').disabled = adicional;
+    document.getElementById('cpfLabel').textContent = adicional ? 'CPF ou CNPJ do Cadastro' : 'CPF Titular';
+    document.getElementById('nomeLabel').textContent = adicional ? 'Nome Completo ou Razão Social' : 'Nome Completo';
+    const cpf = document.getElementById('cpf');
+    cpf.pattern = adicional ? '^([0-9]{11}|[0-9]{14})$' : '^[0-9]{11}$';
+    cpf.title = adicional ? 'Insira um CPF (11 dígitos) ou CNPJ (14 dígitos).' : 'Insira um CPF válido com 11 dígitos.';
 }
 
 function gerarTextoFichaCNPJ(dados) {
-    let ficha = "*FICHA CADASTRAL CNPJ*\n\n";
-
-    ficha += `TIPO DE ATENDIMENTO: ${dados.tipo_atendimento}\n\n`;
-    ficha += `ORIGEM COMERCIAL: ${dados.origem_comercial}\n\n`;
-
-    ficha += `CNPJ: ${dados.cnpj}\n`;
-    ficha += `NOME SOCIAL: ${dados.nome_social}\n`;
-    ficha += `EMAIL: ${dados.email}\n`;
-    ficha += `IE: ${dados.ie}\n\n`;
-
-    ficha += gerarBlocoEnderecoTelefones(dados);
-
-    ficha += `DADOS DE QUEM ASSINA PELA EMPRESA (OBRIGATORIO):\n`;
-    ficha += `CPF: ${dados.signatario_cpf}\n`;
-    ficha += `NOME: ${dados.signatario_nome}\n`;
-    ficha += `DATA DE NASCIMENTO: ${dados.signatario_data_nascimento}\n\n`;
-
-    ficha += gerarBlocoPlanoPagamento(dados);
-    ficha += gerarBlocoAdicionais(dados);
-
-    return ficha;
+    return gerarTextoFicha('*FICHA CADASTRAL REGISTRO SISTEMA CNPJ*\n(INCLUIR CONTRATO SOCIAL + CARTAO CNPJ)',
+        `CNPJ: ${dados.cnpj}\n` +
+        `RAZAO SOCIAL: ${dados.nome_social}\n` +
+        `IE: ${dados.ie}\n` +
+        `NOME + CPF QUEM ASSINA CNPJ: ${dados.signatario_nome} - ${dados.signatario_cpf}\n`,
+        dados);
 }
 
 // ================================
@@ -247,6 +227,7 @@ async function gerarFicha() {
 
 function limparFormulario() {
     document.getElementById('cadastroForm').reset();
+    atualizarJaCliente();
     const resultadoElement = document.getElementById('resultado');
     resultadoElement.textContent = '';
     resultadoElement.style.display = "none";
@@ -270,6 +251,7 @@ function showToast(message, isError = false) {
 
 function alternarTipoFicha(novoTipo) {
     tipoFichaAtual = novoTipo;
+    atualizarJaCliente();
 
     const titulo = document.getElementById('formTitulo');
     if (titulo) {
@@ -371,60 +353,17 @@ function aplicarFormatoNumerico(id, maxDigitos) {
     if (!input) return;
 
     input.addEventListener('input', function(e) {
-        let value = e.target.value.replace(/\D/g, '');
-        if (value.length <= maxDigitos) {
-            e.target.value = value;
-        } else {
-            e.target.value = value.substring(0, maxDigitos);
-        }
-    });
-}
-
-function aplicarFormatoData(id) {
-    const dataInput = document.getElementById(id);
-    if (!dataInput) return;
-
-    dataInput.addEventListener('input', function(e) {
-        let value = e.target.value.replace(/\D/g, '');
-
-        if (value.length >= 2) {
-            value = value.substring(0, 2) + '/' + value.substring(2);
-        }
-        if (value.length >= 5) {
-            value = value.substring(0, 5) + '/' + value.substring(5);
-        }
-
-        if (value.length > 10) {
-            value = value.substring(0, 10);
-        }
-
-        e.target.value = value;
-    });
-
-    dataInput.addEventListener('blur', function(e) {
-        const value = e.target.value;
-        if (value && value.length === 10) {
-            const partes = value.split('/');
-            const dia = parseInt(partes[0]);
-            const mes = parseInt(partes[1]);
-            const ano = parseInt(partes[2]);
-
-            if (dia < 1 || dia > 31 || mes < 1 || mes > 12 || ano < 1900 || ano > new Date().getFullYear()) {
-                showToast('Data de nascimento inválida!', true);
-                e.target.value = '';
-            }
-        }
+        const max = typeof maxDigitos === 'function' ? maxDigitos() : maxDigitos;
+        e.target.value = e.target.value.replace(/\D/g, '').substring(0, max);
     });
 }
 
 function configurarFormatacaoAutomatica() {
-    aplicarFormatoNumerico('cpf', 11);
+    aplicarFormatoNumerico('cpf', () => ehContaAdicional() ? 14 : 11);
     aplicarFormatoNumerico('cnpj', 14);
     aplicarFormatoNumerico('signatario_cpf', 11);
     aplicarFormatoNumerico('cep', 8);
 
-    aplicarFormatoData('data_nascimento');
-    aplicarFormatoData('signatario_data_nascimento');
 
     const telefoneIds = ['telefone_principal', 'telefone_recado', 'acompanhante_telefone'];
     telefoneIds.forEach(id => aplicarFormatoNumerico(id, 11));
@@ -437,5 +376,6 @@ function configurarFormatacaoAutomatica() {
 document.addEventListener('DOMContentLoaded', function() {
     configurarFormatacaoAutomatica();
     inicializarSeletorTipoFicha();
+    document.getElementById('ja_cliente').addEventListener('change', atualizarJaCliente);
     inicializarApp();
 });

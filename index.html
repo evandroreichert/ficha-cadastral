@@ -76,35 +76,31 @@
                     </select>
                 </div>
             </div>
+            <div class="form-group">
+                <label for="protocolo">Protocolo do Atendimento Online</label>
+                <input type="text" id="protocolo" name="protocolo">
+            </div>
         </div>
 
         <!-- Dados Pessoais (CPF) -->
         <div class="form-section" data-tipo="cpf">
             <div class="form-section-title">Dados Pessoais</div>
+            <label class="checkbox-inline">
+                <input type="checkbox" id="ja_cliente"> Já é cliente (conta adicional)
+            </label>
             <div class="form-row form-row-2">
                 <div class="form-group">
-                    <label for="cpf">CPF <span class="required">*</span></label>
+                    <label for="cpf"><span id="cpfLabel">CPF Titular</span> <span class="required">*</span></label>
                     <input type="text" id="cpf" name="cpf" pattern="^[0-9]{11}$"
                         title="Insira um CPF válido com 11 dígitos." inputmode="numeric" required>
                 </div>
                 <div class="form-group">
-                    <label for="data_nascimento">Data de Nascimento <span class="required">*</span></label>
-                    <input type="text" id="data_nascimento" name="data_nascimento" placeholder="dd/mm/aaaa"
-                        maxlength="10" inputmode="numeric" required>
-                </div>
-            </div>
-            <div class="form-row form-row-2">
-                <div class="form-group">
-                    <label for="nome_completo">Nome Completo <span class="required">*</span></label>
+                    <label for="nome_completo"><span id="nomeLabel">Nome Completo</span> <span class="required">*</span></label>
                     <input type="text" id="nome_completo" name="nome_completo" required>
-                </div>
-                <div class="form-group">
-                    <label for="rg">RG <span class="required">*</span></label>
-                    <input type="text" id="rg" name="rg" required>
                 </div>
             </div>
             <div class="form-group">
-                <label for="email">Email <span class="required">*</span></label>
+                <label for="email">E-mail para Envio de Faturas <span class="required">*</span></label>
                 <input type="email" id="email" name="email" required>
             </div>
         </div>
@@ -124,11 +120,11 @@
                 </div>
             </div>
             <div class="form-group">
-                <label for="nome_social">Nome Social <span class="required">*</span></label>
+                <label for="nome_social">Razão Social <span class="required">*</span></label>
                 <input type="text" id="nome_social" name="nome_social">
             </div>
             <div class="form-group">
-                <label for="email_cnpj">Email <span class="required">*</span></label>
+                <label for="email_cnpj">E-mail para Envio de Faturas <span class="required">*</span></label>
                 <input type="email" id="email_cnpj" name="email_cnpj">
             </div>
         </div>
@@ -143,14 +139,9 @@
                         title="Insira um CPF válido com 11 dígitos." inputmode="numeric">
                 </div>
                 <div class="form-group">
-                    <label for="signatario_data_nascimento">Data de Nascimento <span class="required">*</span></label>
-                    <input type="text" id="signatario_data_nascimento" name="signatario_data_nascimento"
-                        placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric">
+                    <label for="signatario_nome">Nome <span class="required">*</span></label>
+                    <input type="text" id="signatario_nome" name="signatario_nome">
                 </div>
-            </div>
-            <div class="form-group">
-                <label for="signatario_nome">Nome <span class="required">*</span></label>
-                <input type="text" id="signatario_nome" name="signatario_nome">
             </div>
         </div>
 
@@ -213,20 +204,9 @@
                     </select>
                 </div>
             </div>
-            <div class="form-row form-row-2">
-                <div class="form-group">
-                    <label for="taxa_instalacao">Taxa de Instalação e Forma de Pagamento</label>
-                    <input type="text" id="taxa_instalacao" name="taxa_instalacao">
-                </div>
-                <div class="form-group">
-                    <label for="forma_pagto">Forma de Pagto Mensalidade <span class="required">*</span></label>
-                    <select id="forma_pagto" name="forma_pagto" required>
-                        <option value="BOLETO">BOLETO</option>
-                        <option value="CARTAO DE CREDITO RECORRENTE">CARTÃO DE CRÉDITO RECORRENTE</option>
-                        <option value="DEBITO EM CONTA - APENAS PARA QUEM TEM CONTA NO SICREDI">DÉBITO EM CONTA -
-                            SICREDI</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label for="taxa_instalacao">Taxa de Instalação e Forma de Pagamento</label>
+                <input type="text" id="taxa_instalacao" name="taxa_instalacao">
             </div>
             <div class="form-group">
                 <label for="primeira_mensalidade">Primeira Mensalidade Proporcional <span
@@ -267,6 +247,25 @@
             <div class="form-group">
                 <label for="observacoes">Observações para Ordem de Serviço</label>
                 <textarea id="observacoes" name="observacoes" rows="2"></textarea>
+            </div>
+        </div>
+
+        <!-- OS para Técnico -->
+        <div class="form-section">
+            <div class="form-section-title">OS para Técnico</div>
+            <div class="form-row form-row-2">
+                <div class="form-group">
+                    <label for="periodo_instalacao">Período de Instalação</label>
+                    <input type="text" id="periodo_instalacao" name="periodo_instalacao">
+                </div>
+                <div class="form-group">
+                    <label for="pppoe">PPPoE</label>
+                    <input type="text" id="pppoe" name="pppoe">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="senha_pppoe">Senha PPPoE</label>
+                <input type="text" id="senha_pppoe" name="senha_pppoe">
             </div>
         </div>
 

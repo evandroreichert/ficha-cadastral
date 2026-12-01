@@ -278,6 +278,14 @@ input::placeholder, textarea::placeholder {
   color: #666;
 }
 
+.checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
 .placeholder {
   font-size: 0.75em;
   font-weight: 400;
