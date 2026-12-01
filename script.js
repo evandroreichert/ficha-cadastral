@@ -56,7 +56,8 @@ function valorOuPadrao(valor, padrao = '') {
 function coletarDadosComuns() {
     return {
         protocolo: obterValorCampo('protocolo', false),
-        origem_comercial: obterValorCampo('origem_comercial'),
+        origem_comercial: obterValorCampo(
+            document.getElementById('origem_comercial').value === 'OUTRO' ? 'origem_outro' : 'origem_comercial'),
         tipo_atendimento: obterValorCampo('tipo_atendimento'),
         cep: obterValorCampo('cep', false),
         endereco_completo: obterValorCampo('endereco_completo'),
@@ -162,10 +163,19 @@ function gerarTextoFichaCPF(dados) {
         dados);
 }
 
+function atualizarOrigemOutro() {
+    const origem = document.getElementById('origem_comercial');
+    const outro = document.getElementById('origem_outro');
+    const mostrar = origem.value === 'OUTRO' && !origem.disabled;
+    outro.hidden = !mostrar;
+    outro.required = mostrar;
+}
+
 // Já cliente: origem não se aplica e o cadastro existente pode ser CPF ou CNPJ
 function atualizarJaCliente() {
     const adicional = ehContaAdicional();
     document.getElementById('origem_comercial').disabled = adicional;
+    atualizarOrigemOutro();
     document.getElementById('cpfLabel').textContent = adicional ? 'CPF ou CNPJ do Cadastro' : 'CPF Titular';
     document.getElementById('nomeLabel').textContent = adicional ? 'Nome Completo ou Razão Social' : 'Nome Completo';
     const cpf = document.getElementById('cpf');
@@ -377,5 +387,6 @@ document.addEventListener('DOMContentLoaded', function() {
     configurarFormatacaoAutomatica();
     inicializarSeletorTipoFicha();
     document.getElementById('ja_cliente').addEventListener('change', atualizarJaCliente);
+    document.getElementById('origem_comercial').addEventListener('change', atualizarOrigemOutro);
     inicializarApp();
 });
